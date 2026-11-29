@@ -15,6 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 license = "MIT"
 license-files = ['LICENSE']
@@ -131,7 +132,7 @@ testpaths = [
 legacy_tox_ini = """
 [tox]
 min_version = 4.0
-env_list = py311,py312,py313,py314
+env_list = py311,py312,py313,py314,py315
 isolated_build = true
 
 [testenv]
@@ -166,7 +167,7 @@ omit = [
 [tool.black]
 line-length = 79
 skip-string-normalization = true
-target-version = ['py311', 'py312', 'py313', 'py314']
+target-version = ['py311', 'py312', 'py313', 'py314', 'py315']
 
 [tool.isort]
 py_version = 311
