@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated `openapi-generator-cli` dependency to version 7.26.0
+- Bump the minimum required version for `pyjwt` to `>=2.15.1` to patch CVE-2026-102268.
+- Bump the minimum required version for `requests` to `>=2.34.2` to patch CVE-2026-25645.
+- Bump the minimum required version for `cryptography` to `>=51.0.1` to patch CVE-2026-69247.
+- Bump the minimum required version for `flask-cors` to `>=6.0.5` to patch CVE-2024-6221.
 
 ## [0.8.4] - 2026-11-26
 
