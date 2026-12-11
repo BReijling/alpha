@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support for python 3.15 has been added.
 
+### Fixed
+
+- The `JsonPatch` model now correctly parses boolean values from string representations.
+
 ### Changed
 
 - Updated `openapi-generator-cli` dependency to version 7.26.0
