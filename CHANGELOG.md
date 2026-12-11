@@ -7,9 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support for python 3.15 has been added.
+
 ### Fixed
 
 - The `JsonPatch` model now correctly parses boolean values from string representations.
+
+### Changed
+
+- Updated `openapi-generator-cli` dependency to version 7.26.0
+- Bump the minimum required version for `pyjwt` to `>=2.15.1` to patch CVE-2026-102268.
+- Bump the minimum required version for `requests` to `>=2.34.2` to patch CVE-2026-25645.
+- Bump the minimum required version for `cryptography` to `>=51.0.1` to patch CVE-2026-69247.
+- Bump the minimum required version for `flask-cors` to `>=6.0.5` to patch CVE-2024-6221.
+
+## [0.8.4] - 2026-11-26
+
+### Fixed
+
+- Removed a trailing backslash from the OpenAPI generator command in the code generation script.
+
+## [0.8.3] - 2026-11-05
+
+### Fixed
+
+- Set replacement for file response types in OpenAPI specifications.
 
 ## [0.8.2] - 2026-10-29
 

@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, cast
 import warnings
 
 import jwt
+from jwt.types import Options
 
 from alpha import exceptions
 from alpha.encoder import JSONEncoder
@@ -224,7 +225,7 @@ class JWTFactory:
                 key=self.JWT_SECRET,
                 algorithms=[self.JWT_ALGORITHM],
                 issuer=self.JWT_ISSUER,
-                options=options or self.JWT_OPTIONS,
+                options=cast(Options, options or self.JWT_OPTIONS),
             )
             return decoded
         except jwt.ExpiredSignatureError as e:

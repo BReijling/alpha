@@ -1,6 +1,6 @@
 [project]
 name = "alpha-python"
-version = "0.8.2"
+version = "0.8.4"
 description = "Alpha is intended to be the first dependency you need to add to your Python application. It is a Python library which contains standard building blocks that can be used in applications that are used as APIs and/or make use of database interaction."
 readme = "README.md"
 authors = [
@@ -15,6 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 license = "MIT"
 license-files = ['LICENSE']
@@ -26,10 +27,10 @@ dependencies = [
     "numpy>=2.3.5",
     "pandas>=1.13",
     "pydantic>=2.12.5",
-    "pyjwt>=2.10.1",
+    "pyjwt>=2.15.1",
     "six>=1.17.0",
     "sqlalchemy>=2.0.44",
-    "requests>=2.28.1",
+    "requests>=2.34.2",
     "dependency-injector[yaml]>=4.42.0,<5.0.0,!=4.48.3",
     "argon2-cffi>=25.1.0",
     "httpx",
@@ -76,7 +77,7 @@ dev = [
     "psycopg2-binary>=2.9.11",
     "pymysql>=1.1.2",
     "ldap3>=2.9.1",
-    "cryptography>=46.0.3",
+    "cryptography>=51.0.1",
     "ipykernel>=7.2.0",
     "flask<2",
     "httpx>=0.28.1",
@@ -94,7 +95,7 @@ dev = [
 
 [project.optional-dependencies]
 api-generator = [
-    "openapi-generator-cli==7.24.0",
+    "openapi-generator-cli==7.26.0",
     "jdk4py"
 ]
 flask = [
@@ -106,7 +107,7 @@ flask = [
     "Jinja2==2.11.2",
     "Flask>=1.1.2,<2",
     "Werkzeug>=1.0.1,<2.1.0",
-    "flask-cors>=3.0.10",
+    "flask-cors>=6.0.5",
     "Flask-Compress>=1.13",
 ]
 mysql = [
@@ -131,7 +132,7 @@ testpaths = [
 legacy_tox_ini = """
 [tox]
 min_version = 4.0
-env_list = py311,py312,py313,py314
+env_list = py311,py312,py313,py314,py315
 isolated_build = true
 
 [testenv]
@@ -166,7 +167,7 @@ omit = [
 [tool.black]
 line-length = 79
 skip-string-normalization = true
-target-version = ['py311', 'py312', 'py313', 'py314']
+target-version = ['py311', 'py312', 'py313', 'py314', 'py315']
 
 [tool.isort]
 py_version = 311

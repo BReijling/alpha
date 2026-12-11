@@ -1,4 +1,4 @@
-from dataclasses import _MISSING_TYPE
+from dataclasses import MISSING
 
 from pydantic_core import PydanticUndefined
 import pytest
@@ -27,7 +27,7 @@ def test_field_iterator_dataclass(field_iterator_dataclass):
     field = next(field_iterator_dataclass)
     assert isinstance(field, Field)
     assert not isinstance(field.type, str)
-    assert isinstance(field.default_factory, _MISSING_TYPE)
+    assert field.default_factory is MISSING
 
 
 def test_field_iterator_attrs(field_iterator_attrs):
