@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Support for python 3.15 has been added.
 
+### Changed
+
+- Updated `openapi-generator-cli` dependency to version 7.26.0
+
 ## [0.8.4] - 2026-11-26
 
 ### Fixed

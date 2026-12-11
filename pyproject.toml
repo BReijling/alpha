@@ -95,7 +95,7 @@ dev = [
 
 [project.optional-dependencies]
 api-generator = [
-    "openapi-generator-cli==7.24.0",
+    "openapi-generator-cli==7.26.0",
     "jdk4py"
 ]
 flask = [
