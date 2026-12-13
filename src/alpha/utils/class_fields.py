@@ -90,7 +90,7 @@ def get_class_fields(
 
     # Exclude embedded objects (dataclass instances)
     if exclude_embedded:
-        for field in fields:
+        for field in fields[:]:
             value = getattr(obj, field)
             fields.remove(field) if (
                 is_dataclass(value) or is_attrs(value) or is_pydantic(value)
