@@ -1,5 +1,7 @@
+from collections.abc import Sequence, MutableSequence
 from datetime import UTC, datetime
-from typing import Self, Sequence, MutableSequence
+from typing import Self
+from alpha.utils.class_fields import get_class_fields
 
 from alpha.infra.models.json_patch import JsonPatch, PatchDict
 
@@ -20,9 +22,25 @@ class PatchableMixin:
 
     @property
     def __patch_fields__(self) -> Sequence[str]:
-        raise NotImplementedError(
-            "Subclasses must implement the __patch_fields__ property."
-        )
+        """Return the list of fields that can be patched.
+
+        This property can be overridden by subclasses to specify which fields
+        are allowed to be patched.
+
+        By default, this property returns a list of all attributes of the
+        instance that are considered patchable. If the object is an instance of
+        a dataclass, attrs or pydantic model, it will consider the fields
+        defined by those frameworks. If the object is an instance of a regular
+        class, it will consider all such attributes defined on the instance.
+        Private attributes, lifecycle fields, and callables are not considered
+        patchable.
+
+        Returns
+        -------
+        list[str]
+            A list of field names that can be patched.
+        """
+        return get_class_fields(self)
 
     def patch(
         self,

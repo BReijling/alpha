@@ -23,6 +23,7 @@ All documentation is auto-generated from docstrings in the source code.
 
 | Function | Description |
 |---|---|
+| [get_class_fields](class_fields.md) | Retrieve class fields with various filtering options |
 | [is_attrs](is_attrs.md) | Validates if an object is an attrs class or instance |
 | [is_pydantic](is_pydantic.md) | Validates if an object is a pydantic class or instance |
 | [verify_identity](verify_identity.md) | Verify an Identity object |

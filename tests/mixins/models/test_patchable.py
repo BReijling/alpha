@@ -41,12 +41,13 @@ def test_patch_method(
     assert fake_model.description is None
 
 
+def test_patch_fields(another_fake_model):
+    assert another_fake_model.__patch_fields__ == ["name", "description"]
+
+
 def test_patch_exceptions(fake_model, another_fake_model):
     with pytest.raises(AttributeError):
         another_fake_model.patch("invalid_object")
 
     with pytest.raises(ValueError):
         fake_model.patch({"op": "invalid", "path": "/name", "value": "value"})
-
-    with pytest.raises(NotImplementedError):
-        another_fake_model.__patch_fields__
