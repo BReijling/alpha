@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from typing import Self, Sequence
 
 from alpha.domain.models.base_model import BaseDomainModel
+from alpha.utils.class_fields import get_class_fields
 
 
 class UpdatableMixin:
@@ -20,9 +21,25 @@ class UpdatableMixin:
 
     @property
     def __update_fields__(self) -> Sequence[str]:
-        raise NotImplementedError(
-            "Subclasses must implement the __update_fields__ property."
-        )
+        """Return the list of fields that can be updated.
+
+        This property can be overridden by subclasses to specify which fields
+        are allowed to be updated.
+
+        By default, this property returns a list of all attributes of the
+        instance that are considered updatable. If the object is an instance of
+        a dataclass, attrs or pydantic model, it will consider the fields
+        defined by those frameworks. If the object is an instance of a regular
+        class, it will consider all such attributes defined on the instance.
+        Private attributes, lifecycle fields, and callables are not considered
+        updatable.
+
+        Returns
+        -------
+        list[str]
+            A list of field names that can be updated.
+        """
+        return get_class_fields(self)
 
     def update(self, obj: BaseDomainModel) -> Self:
         """Update the current instance with the values from another instance of

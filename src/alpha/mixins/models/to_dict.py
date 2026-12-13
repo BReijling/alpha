@@ -1,4 +1,8 @@
-from typing import Any
+from enum import Enum
+from typing import Any, cast
+from uuid import UUID
+
+from alpha.utils.class_fields import get_class_fields
 
 
 class ToDictMixin:
@@ -22,29 +26,38 @@ class ToDictMixin:
         """
         obj: dict[str, Any] = {}
 
-        attributes: list[str] = []
-
-        if hasattr(self, "__dataclass_fields__"):
-            attributes = getattr(self, "__dataclass_fields__").keys()
-        elif hasattr(self, "__attrs_attrs__"):
-            attributes = [
-                field.name for field in getattr(self, "__attrs_attrs__")
-            ]
-        elif hasattr(self, "__pydantic_fields__"):
-            attributes = getattr(self, "__pydantic_fields__").keys()
-        else:
-            attributes = list(getattr(self, "__dict__", {}).keys())
-            for cls in type(self).__mro__:
-                slots = cls.__dict__.get("__slots__", ())
-                if isinstance(slots, str):
-                    slots = (slots,)
-                attributes.extend(
-                    slot for slot in slots if hasattr(self, slot)
-                )
+        attributes = get_class_fields(
+            self,
+            exclude_lifecycle=False,
+            exclude_private=False,
+            exclude_embedded=False,
+        )
 
         for attr in attributes:
-            if not attr.startswith("_"):
-                obj[attr] = getattr(self, attr)
             if attr == "_id":
                 obj[attr] = str(getattr(self, attr))
+                continue
+            elif attr.startswith("_"):
+                continue
+
+            attr_value = getattr(self, attr)
+            if isinstance(attr_value, UUID):
+                obj[attr] = str(attr_value)
+            elif isinstance(attr_value, Enum):
+                obj[attr] = attr_value.name
+            elif isinstance(attr_value, list):
+                obj[attr] = [
+                    self._callable_to_dict(item)
+                    for item in cast(list[Any], attr_value)
+                ]
+            else:
+                obj[attr] = self._callable_to_dict(attr_value)
+        return obj
+
+    def _callable_to_dict(self, obj: Any) -> Any:
+        """Recursively convert an object to a dictionary if it has a to_dict
+        method.
+        """
+        if hasattr(obj, "to_dict") and callable(getattr(obj, "to_dict", None)):
+            return obj.to_dict()
         return obj

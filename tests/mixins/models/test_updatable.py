@@ -14,9 +14,10 @@ def test_update_method(fake_model, updated_fake_model):
     assert fake_model.updated_at is not None
 
 
+def test_update_fields(another_fake_model):
+    assert another_fake_model.__update_fields__ == ["name", "description"]
+
+
 def test_update_exceptions(another_fake_model):
     with pytest.raises(TypeError):
         another_fake_model.update("invalid_object")
-
-    with pytest.raises(NotImplementedError):
-        another_fake_model.__update_fields__

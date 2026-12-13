@@ -168,6 +168,7 @@ nav:
       - User Lifecycle Management: reference/services/user_lifecycle_management.md
     - Utilities:
       - Overview: reference/utils/index.md
+      - Class Fields Utility: reference/utils/class_fields.md
       - Logging Configurator: reference/utils/logging_configurator.md
       - Request Headers: reference/utils/headers.md
       - Response Object: reference/utils/create_response_object.md
