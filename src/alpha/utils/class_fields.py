@@ -1,4 +1,4 @@
-from dataclasses import is_dataclass
+from dataclasses import is_dataclass, fields as dataclass_fields
 from typing import Any
 
 from alpha.utils.is_attrs import is_attrs
@@ -59,7 +59,7 @@ def get_class_fields(
         lifecycle and private fields if specified.
     """
     if hasattr(obj, "__dataclass_fields__"):
-        fields = list(getattr(obj, "__dataclass_fields__").keys())
+        fields = [field.name for field in dataclass_fields(obj)]
     elif hasattr(obj, "__attrs_attrs__"):
         fields = [field.name for field in getattr(obj, "__attrs_attrs__")]
     elif hasattr(obj, "__pydantic_fields__"):
