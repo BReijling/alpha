@@ -33,7 +33,8 @@ class DatabaseProvider(JWTProviderMixin):
         """Database Identity Provider implementation for user authentication
         and management. This provider uses a database to store user information
         and credentials, and provides methods for authenticating users,
-        retrieving user information, and changing passwords.
+        retrieving user information, and changing passwords. A user must be
+        active to perform these actions.
 
         Parameters
         ----------
@@ -63,6 +64,9 @@ class DatabaseProvider(JWTProviderMixin):
     def authenticate(self, credentials: PasswordCredentials) -> Identity:
         """Authenticate a user using their credentials.
 
+        The user credentials will be verified against the stored user
+        information. The user must be active to be successfully authenticated.
+
         Parameters
         ----------
         credentials
@@ -88,6 +92,10 @@ class DatabaseProvider(JWTProviderMixin):
 
     def get_user(self, subject: str) -> Identity:
         """Retrieve a user by their subject identifier.
+
+        The user will be retrieved from the database using their subject
+        identifier. If the user is not found, an exception will be raised. The
+        user must also be active to be successfully retrieved.
 
         Parameters
         ----------
@@ -175,6 +183,13 @@ class DatabaseProvider(JWTProviderMixin):
             # self.logger(msg=msg, level=LogLevel.DEBUG)
             # self.uow.commit()
             raise exceptions.UserNotFoundException(msg)
+        if user.is_active is not True:
+            msg = (
+                f"User with '{attribute_name or self._user_name_attribute}'="
+                f"'{username}' is not active"
+            )
+            logging.debug(msg)
+            raise exceptions.UserNotActiveException(msg)
 
         return user
 

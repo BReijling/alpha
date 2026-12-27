@@ -194,6 +194,10 @@ class UnknownUserException(BadRequestException):
     """Raised when a referenced user cannot be found."""
 
 
+class UserNotActiveException(UnauthorizedException):
+    """Raised when a user is not active."""
+
+
 class EmptyValueException(BadRequestException):
     """Raised when a required value is empty."""
 

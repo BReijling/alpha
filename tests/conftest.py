@@ -17,6 +17,7 @@ from alpha.factories.response_factory import ResponseFactory
 from alpha.handlers.models.argument import Argument
 from alpha.handlers.models.command import Command
 from alpha.handlers.models.section import Section
+from alpha.providers.models.credentials import PasswordCredentials
 from alpha.providers.models.identity import Identity
 from tests.fixtures._api_classes import ApiTrack
 from tests.fixtures.fake_factory_classes import FakeTypeFactory
@@ -153,13 +154,18 @@ def fake_authentication_service_repository():
 
 
 @pytest.fixture
-def fake_database_provider_user_repository():
+def credentials():
+    return PasswordCredentials(username="test_user", password="test_password")
+
+
+@pytest.fixture
+def fake_database_provider_user_repository(credentials):
     return FakeDatabaseProviderUserRepository(
         [
             User(
                 id=1,
-                username="test_user",
-                password=PasswordFactory().hash_password("test_password"),
+                username=credentials.username,
+                password=PasswordFactory().hash_password(credentials.password),
                 email="test_user@example.com",
             )
         ]
@@ -167,12 +173,12 @@ def fake_database_provider_user_repository():
 
 
 @pytest.fixture
-def fake_database_provider_user_repository_empty_password():
+def fake_database_provider_user_repository_empty_password(credentials):
     return FakeDatabaseProviderUserRepository(
         [
             User(
                 id=1,
-                username="test_user",
+                username=credentials.username,
                 password=None,
                 email="test_user@example.com",
             )
@@ -183,6 +189,41 @@ def fake_database_provider_user_repository_empty_password():
 @pytest.fixture
 def fake_database_provider_user_repository_no_user():
     return FakeDatabaseProviderUserRepositoryNoUser()
+
+
+@pytest.fixture
+def another_credentials():
+    return PasswordCredentials(
+        username="another_test_user",
+        password="test_password",
+    )
+
+
+@pytest.fixture
+def fake_database_provider_user_repository_user_not_active(
+    credentials,
+    another_credentials,
+):
+    return FakeDatabaseProviderUserRepository(
+        [
+            User(
+                id=1,
+                username=credentials.username,
+                password=PasswordFactory().hash_password(credentials.password),
+                email="test_user@example.com",
+                is_active=False,
+            ),
+            User(
+                id=2,
+                username=another_credentials.username,
+                password=PasswordFactory().hash_password(
+                    another_credentials.password
+                ),
+                email="another_test_user@example.com",
+                is_active=None,
+            ),
+        ]
+    )
 
 
 @pytest.fixture
@@ -222,6 +263,7 @@ def fake_uow(
     fake_database_provider_user_repository,
     fake_database_provider_user_repository_empty_password,
     fake_database_provider_user_repository_no_user,
+    fake_database_provider_user_repository_user_not_active,
     fake_database_provider_group_repository,
     fake_refresh_token_repository,
 ):
@@ -230,6 +272,7 @@ def fake_uow(
         database_provider=fake_database_provider_user_repository,
         database_provider_empty_password=fake_database_provider_user_repository_empty_password,
         database_provider_no_user=fake_database_provider_user_repository_no_user,
+        database_provider_user_not_active=fake_database_provider_user_repository_user_not_active,
         users=fake_database_provider_user_repository,
         groups=fake_database_provider_group_repository,
         refresh_tokens=fake_refresh_token_repository,

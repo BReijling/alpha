@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `PatchableMixin` now contains a working `__patch_fields__` property that specifies which fields are allowed to be patched. The fields are determined by the `get_class_fields` utility function, which considers all non-private, non-lifecycle, and non-callable attributes of the instance.
 - The `UpdatableMixin` now contains a working `__update_fields__` property that specifies which fields are allowed to be updated. The fields are determined by the `get_class_fields` utility function, which considers all non-private, non-lifecycle, and non-callable attributes of the instance.
+- The `DatabaseProvider` now raises a `UserNotActiveException` when attempting to authenticate or retrieve a user who is not active.
 
 ## [0.8.5] - 2026-12-11
 

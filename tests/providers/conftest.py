@@ -1,7 +1,6 @@
 from typing import Any
 import pytest
 
-from alpha.domain.models.user import User
 from alpha.infra.connectors.oidc_connector import OIDCConnector
 from alpha.interfaces.unit_of_work import UnitOfWork
 from alpha.providers.static_provider import StaticConfigProvider
@@ -264,8 +263,10 @@ def database_provider_no_user(fake_uow: UnitOfWork):
 
 
 @pytest.fixture
-def credentials():
-    return PasswordCredentials(username="test_user", password="test_password")
+def database_provider_user_not_active(fake_uow: UnitOfWork):
+    return DatabaseProvider(
+        uow=fake_uow, users_repository_name="database_provider_user_not_active"
+    )
 
 
 @pytest.fixture

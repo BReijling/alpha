@@ -2,6 +2,7 @@ import pytest
 from alpha.exceptions import (
     InvalidCredentialsException,
     MissingPasswordException,
+    UserNotActiveException,
     UserNotFoundException,
 )
 from alpha.factories.password_factory import PasswordFactory
@@ -77,3 +78,29 @@ def test_database_provider_change_password(
     # exception
     with pytest.raises(UserNotFoundException):
         database_provider_no_user.change_password(credentials, new_password)
+
+
+def test_database_provider_user_not_active(
+    database_provider_user_not_active, credentials, another_credentials
+):
+    # Verify that authenticating a user who is not active raises the appropriate
+    # exception
+    with pytest.raises(UserNotActiveException):
+        database_provider_user_not_active.authenticate(credentials)
+
+    # Verify that retrieving a user who is not active raises the appropriate
+    # exception
+    with pytest.raises(UserNotActiveException):
+        database_provider_user_not_active.get_user("test_user")
+
+    # Verify that changing the password for a user who is not active raises the
+    # appropriate exception
+    with pytest.raises(UserNotActiveException):
+        database_provider_user_not_active.change_password(
+            credentials, "new_password"
+        )
+
+    # Verify that authenticating a user who has no active status raises the
+    # appropriate exception
+    with pytest.raises(UserNotActiveException):
+        database_provider_user_not_active.authenticate(another_credentials)
