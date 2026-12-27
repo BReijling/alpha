@@ -216,3 +216,4 @@ refresh_tokens.json
 .DS_Store
 .vscode/
 ./templates/
+ISSUES.md
