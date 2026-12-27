@@ -264,6 +264,13 @@ def database_provider_no_user(fake_uow: UnitOfWork):
 
 
 @pytest.fixture
+def database_provider_user_not_active(fake_uow: UnitOfWork):
+    return DatabaseProvider(
+        uow=fake_uow, users_repository_name="database_provider_user_not_active"
+    )
+
+
+@pytest.fixture
 def credentials():
     return PasswordCredentials(username="test_user", password="test_password")
 
