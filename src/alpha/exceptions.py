@@ -217,3 +217,12 @@ class MissingPasswordException(InternalServerErrorException):
 # Cli Exceptions
 class InvalidArgumentsException(Exception):
     """Raised when invalid arguments are provided to a CLI command."""
+
+
+# Messaging exceptions
+class MessagingException(ServerErrorException):
+    """Raised when there is a general messaging-related error."""
+
+
+class EmailSendFailureException(MessagingException):
+    """Raised when sending an email fails."""

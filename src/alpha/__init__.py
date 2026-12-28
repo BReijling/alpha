@@ -3,84 +3,86 @@ from typing import Any
 
 from alpha.adapters.rest_api_unit_of_work import RestApiUnitOfWork
 from alpha.adapters.sqla_unit_of_work import SqlAlchemyUnitOfWork
-from alpha.factories.jwt_factory import JWTFactory
-from alpha.factories.logging_handler_factory import LoggingHandlerFactory
-from alpha.factories.model_class_factory import ModelClassFactory
-from alpha.factories.password_factory import PasswordFactory
+from alpha.domain.models.base_model import (
+    BaseDomainModel,
+    DomainModel,
+    DomainModelContravariant,
+    DomainModelCovariant,
+)
+from alpha.domain.models.group import Group, GroupWithObjects
+from alpha.domain.models.life_cycle_base import LifeCycleBase
+from alpha.domain.models.permission import Permission
+from alpha.domain.models.role import Role
 from alpha.domain.models.user import (
     User,
     UserWithGroupObjects,
     UserWithObjects,
 )
-from alpha.domain.models.group import Group, GroupWithObjects
-from alpha.domain.models.permission import Permission
-from alpha.domain.models.role import Role
-from alpha.domain.models.base_model import (
-    BaseDomainModel,
-    DomainModel,
-    DomainModelCovariant,
-    DomainModelContravariant,
-)
-from alpha.domain.models.life_cycle_base import LifeCycleBase
+from alpha.encoder import JSONEncoder
+from alpha.factories.jwt_factory import JWTFactory
+from alpha.factories.logging_handler_factory import LoggingHandlerFactory
+from alpha.factories.model_class_factory import ModelClassFactory
+from alpha.factories.password_factory import PasswordFactory
 from alpha.infra.connectors.oidc_connector import (
-    OIDCConnector,
     KeyCloakOIDCConnector,
+    OIDCConnector,
 )
 from alpha.infra.connectors.sql_alchemy import SqlAlchemyDatabase
-from alpha.infra.models.filter_operators import And, Or, FilterOperator
+from alpha.infra.email.smtp_email_sender import SMTPEmailSender
+from alpha.infra.models.filter_operators import And, FilterOperator, Or
 from alpha.infra.models.json_patch import JsonPatch, PatchDict, PatchOp
-from alpha.infra.models.order_by import OrderBy, Order
-from alpha.infra.models.search_filter import SearchFilter, Operator
+from alpha.infra.models.message_recipients import MessageRecipients
+from alpha.infra.models.order_by import Order, OrderBy
+from alpha.infra.models.search_filter import Operator, SearchFilter
+from alpha.interfaces.api_repository import ApiRepository
 from alpha.interfaces.attrs_instance import AttrsInstance
 from alpha.interfaces.dataclass_instance import DataclassInstance
-from alpha.interfaces.pydantic_instance import PydanticInstance
-from alpha.interfaces.openapi_model import OpenAPIModel
-from alpha.interfaces.updatable import Updatable
-from alpha.interfaces.patchable import Patchable
+from alpha.interfaces.email_sender import EmailSender
 from alpha.interfaces.http_client import HTTPClient, HTTPResponse
-from alpha.interfaces.api_repository import ApiRepository
-from alpha.interfaces.sql_repository import SqlRepository
-from alpha.interfaces.sql_mapper import SqlMapper
-from alpha.interfaces.sql_database import SqlDatabase
-from alpha.interfaces.unit_of_work import UnitOfWork
+from alpha.interfaces.openapi_model import OpenAPIModel
+from alpha.interfaces.patchable import Patchable
 from alpha.interfaces.providers import (
     IdentityProvider,
     PasswordAuthenticator,
-    UserDirectory,
     PasswordChanger,
     TokenIssuer,
     TokenValidator,
+    UserDirectory,
 )
+from alpha.interfaces.pydantic_instance import PydanticInstance
+from alpha.interfaces.sql_database import SqlDatabase
+from alpha.interfaces.sql_mapper import SqlMapper
+from alpha.interfaces.sql_repository import SqlRepository
 from alpha.interfaces.token_factory import TokenFactory
-from alpha.mixins.jwt_provider import JWTProviderMixin
-from alpha.mixins.user_lifecycle import UserLifecycleMixin
+from alpha.interfaces.unit_of_work import UnitOfWork
+from alpha.interfaces.updatable import Updatable
 from alpha.mixins.group_lifecycle import GroupLifecycleMixin
-from alpha.mixins.permission_lifecycle import PermissionLifecycleMixin
-from alpha.mixins.models.updatable import UpdatableMixin
+from alpha.mixins.jwt_provider import JWTProviderMixin
 from alpha.mixins.models.from_dict import FromDictMixin
 from alpha.mixins.models.patchable import PatchableMixin
-from alpha.providers.models.identity import (
-    Identity,
-    DEFAULT_LDAP_MAPPINGS,
-    DEFAULT_AD_MAPPINGS,
-    AD_SEARCH_ATTRIBUTES,
-)
+from alpha.mixins.models.updatable import UpdatableMixin
+from alpha.mixins.permission_lifecycle import PermissionLifecycleMixin
+from alpha.mixins.user_lifecycle import UserLifecycleMixin
+from alpha.providers.database_provider import DatabaseProvider
 from alpha.providers.models.credentials import (
     PasswordCredentials,
     PasswordCredentialsUpdate,
 )
+from alpha.providers.models.identity import (
+    AD_SEARCH_ATTRIBUTES,
+    DEFAULT_AD_MAPPINGS,
+    DEFAULT_LDAP_MAPPINGS,
+    Identity,
+)
 from alpha.providers.models.token import Token
 from alpha.providers.oidc_provider import (
-    OIDCProvider,
-    KeyCloakProvider,
-    DEFAULT_OIDC_MAPPINGS,
     DEFAULT_KEYCLOAK_MAPPINGS,
+    DEFAULT_OIDC_MAPPINGS,
+    KeyCloakProvider,
+    OIDCProvider,
 )
-from alpha.providers.database_provider import DatabaseProvider
 from alpha.providers.static_provider import StaticConfigProvider
 from alpha.repositories.models.repository_model import RepositoryModel
-from alpha.repositories.rest_api_repository import RestApiRepository
-from alpha.repositories.sql_alchemy_repository import SqlAlchemyRepository
 from alpha.repositories.refresh.cache_repository import (
     CacheRefreshRepository,
 )
@@ -93,21 +95,21 @@ from alpha.repositories.refresh.file_repository import (
 from alpha.repositories.refresh.memory_repository import (
     MemoryRefreshRepository,
 )
+from alpha.repositories.rest_api_repository import RestApiRepository
+from alpha.repositories.sql_alchemy_repository import SqlAlchemyRepository
 from alpha.services.authentication_service import AuthenticationService
 from alpha.services.user_lifecycle_management import UserLifecycleManagement
 from alpha.utils.is_attrs import is_attrs
 from alpha.utils.is_pydantic import is_pydantic
 from alpha.utils.logging_configurator import (
-    LoggingConfigurator,
     GunicornLogger,
+    LoggingConfigurator,
 )
 from alpha.utils.logging_level_checker import logging_level_checker
 from alpha.utils.request_headers import Headers
 from alpha.utils.response_object import create_response_object
 from alpha.utils.verify_identity import verify_identity
 from alpha.utils.version_checker import minor_version_gte
-from alpha.encoder import JSONEncoder
-
 
 # Optional LDAP support - only import if ldap3 is available
 try:
@@ -115,8 +117,8 @@ try:
         LDAPConnector,  # noqa: F401
     )
     from alpha.providers.ldap_provider import (
-        LDAPProvider,  # noqa: F401
         ADProvider,  # noqa: F401
+        LDAPProvider,  # noqa: F401
     )
 
     _LDAP_AVAILABLE = True
@@ -217,6 +219,9 @@ __all__ = [
     "verify_identity",
     "minor_version_gte",
     "JSONEncoder",
+    "EmailSender",
+    "SMTPEmailSender",
+    "MessageRecipients",
 ]
 
 
