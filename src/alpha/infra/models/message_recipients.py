@@ -33,37 +33,11 @@ class MessageRecipients:
 
     @property
     def get_all(self) -> list[str]:
-        all_recipients: list[str] = []
-        if self.to:
-            all_recipients.extend(
-                self._organize_recipients(self.to)
-                if isinstance(self.to, list)
-                else [self.to]
+        headers = [self.get_to, self.get_cc, self.get_bcc]
+        return [
+            address
+            for _, address in getaddresses(
+                [header for header in headers if header]
             )
-        if self.cc:
-            all_recipients.extend(
-                self._organize_recipients(self.cc)
-                if isinstance(self.cc, list)
-                else [self.cc]
-            )
-        if self.bcc:
-            all_recipients.extend(
-                self._organize_recipients(self.bcc)
-                if isinstance(self.bcc, list)
-                else [self.bcc]
-            )
-        return all_recipients
-
-    def _organize_recipients(
-        self, *addresses: str | list[str] | None
-    ) -> list[str]:
-        recipients: list[str] = []
-        for address in addresses:
-            if not address:
-                continue
-            if isinstance(address, str):
-                recipients.append(address)
-                continue
-            parsed_addresses = getaddresses(address)
-            recipients.extend([email for _, email in parsed_addresses])
-        return recipients
+            if address
+        ]

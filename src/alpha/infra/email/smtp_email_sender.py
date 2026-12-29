@@ -4,6 +4,7 @@ from email.mime.application import MIMEApplication
 from email.mime.base import MIMEBase
 from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
+from email.mime.nonmultipart import MIMENonMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 from pathlib import Path
@@ -68,6 +69,7 @@ class SMTPEmailSender:
         message
             The email message to be sent.
         """
+        # Set the email headers for subject, from, to, cc, and reply-to
         message["Subject"] = subject
         message["From"] = self._get_sender_email()
         message["To"] = recipients.get_to
@@ -76,20 +78,37 @@ class SMTPEmailSender:
         if recipients.get_reply_to:
             message["Reply-To"] = recipients.get_reply_to
 
+        # Remove Bcc and Resent headers to avoid exposing them in the email
+        # message headers
+        del message["Bcc"]
+        del message["Resent-Bcc"]
+
+        # Send the email via the SMTP server
         try:
             with self._smtp_connector as server:
                 server.login(self._username, self._password)
-                server.sendmail(
+                refused = server.sendmail(
                     from_addr=self._get_sender_email(),
                     to_addrs=recipients.get_all,
                     msg=message.as_string(),
                 )
+                if refused:
+                    raise smtplib.SMTPRecipientsRefused(refused)
+
+        except smtplib.SMTPRecipientsRefused as exc:
+            msg = (
+                "Failed to send email to some recipients with subject "
+                f"'{subject}'"
+            )
+            logging.error(f"{msg}; {exc}")
+            raise exceptions.EmailSendFailureException(msg) from exc
+
         except Exception as exc:
             msg = (
                 f"Failed to send email with subject '{subject}' to "
                 f"{', '.join(recipients.get_all)}"
             )
-            logging.error(f"{msg}: {exc}")
+            logging.error(f"{msg}; {exc}")
             raise exceptions.EmailSendFailureException(msg) from exc
 
     def send_text_email(
@@ -134,8 +153,9 @@ class SMTPEmailSender:
         attachments
             The list of attachments for the email message. The list should
             contain tuples of the form (filename, path). A supported image file
-            (".png", ".jpg", ".jpeg", ".gif") will be attached as an image,
-            while other files will be attached as generic attachments.
+            (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff", ".webp") will be
+            attached as an image, while other files will be attached as generic
+            attachments.
         """
         msg = MIMEMultipart()
 
@@ -157,17 +177,33 @@ class SMTPEmailSender:
 
     def _attach_file(
         self, msg: MIMEMultipart, filename: str, path: Path
-    ) -> MIMEImage | MIMEApplication:
-        if filename.lower().endswith((".png", ".jpg", ".jpeg", ".gif")):
+    ) -> MIMENonMultipart:
+        """Attach a file to the email message.
+
+        Parameters
+        ----------
+        msg
+            The email message to attach the file to.
+        filename
+            The name of the file to attach.
+        path
+            The path to the file to attach.
+
+        Returns
+        -------
+        MIMENonMultipart
+            The attached file as a non-multipart MIME object.
+        """
+        part: MIMENonMultipart
+        if filename.lower().endswith(
+            (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tiff", ".webp")
+        ):
             with open(path, "rb") as file:
                 part = MIMEImage(file.read())
-            part.add_header(
-                "Content-Disposition",
-                f'attachment; filename="{filename}"',
-            )
-            return part
         else:
-            with open(path, "rb") as f:
-                part = MIMEApplication(f.read(), Name=filename)
-            part["Content-Disposition"] = f'attachment; filename="{filename}"'
-            return part
+            with open(path, "rb") as file:
+                part = MIMEApplication(file.read())
+        part.add_header(
+            "Content-Disposition", f'attachment; filename="{filename}"'
+        )
+        return part
