@@ -1,16 +1,20 @@
 from alpha.infra.connectors.oidc_connector import (
-    OIDCConnector,
     KeyCloakOIDCConnector,
+    OIDCConnector,
 )
 from alpha.infra.connectors.sql_alchemy import SqlAlchemyDatabase
-from alpha.infra.models.filter_operators import And, Or, FilterOperator
+from alpha.infra.email.smtp_email_sender import SMTPEmailSender
+from alpha.infra.models.filter_operators import And, FilterOperator, Or
 from alpha.infra.models.json_patch import JsonPatch
-from alpha.infra.models.order_by import OrderBy, Order
-from alpha.infra.models.search_filter import SearchFilter, Operator
+from alpha.infra.models.message_recipients import MessageRecipients
+from alpha.infra.models.order_by import Order, OrderBy
+from alpha.infra.models.search_filter import Operator, SearchFilter
 
 # Optional LDAP support - only import if ldap3 is available
 try:
-    from alpha.infra.connectors.ldap_connector import LDAPConnector  # noqa: F401
+    from alpha.infra.connectors.ldap_connector import (
+        LDAPConnector,  # noqa: F401
+    )
 
     _LDAP_AVAILABLE = True
 except ImportError:
@@ -28,6 +32,8 @@ __all__ = [
     "Order",
     "SearchFilter",
     "Operator",
+    "MessageRecipients",
+    "SMTPEmailSender",
 ]
 
 # Conditionally add LDAP-related exports if available
