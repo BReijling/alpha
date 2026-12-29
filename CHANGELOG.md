@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A new `get_class_fields` utility function has been added to retrieve the list of patchable fields from a class instance.
+- A `SMTPEmailSender` class has been added to provide functionality for sending emails via an SMTP server. This class supports sending both text and HTML emails, handling attachments, and managing recipients including To, Cc, and Bcc fields.
+- A `MessageRecipients` class has been added to encapsulate the recipients of an email message, including To, Cc, Bcc, and Reply-To fields.
 
 ### Changed
 
